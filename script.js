@@ -1,7 +1,6 @@
 // ---------- Settings ----------
 const API_KEY = "5c991b2c";
 const API_URL = "https://www.omdbapi.com/";
-const DEFAULT_SEARCH = "Marvel";
 
 // ---------- Elements from index.html ----------
 const searchForm = document.getElementById("searchForm");
@@ -26,7 +25,7 @@ async function searchMovies(searchTerm) {
   try {
     // encodeURIComponent makes spaces and symbols safe to put in a URL
     const response = await fetch(
-      `${API_URL}?apikey=${API_KEY}&type=movie&s=${encodeURIComponent(searchTerm)}`
+      `${API_URL}?apikey=${API_KEY}&type=movie&s=${encodeURIComponent(searchTerm)}`,
     );
     const data = await response.json();
 
@@ -147,6 +146,3 @@ sortSelect.addEventListener("change", () => {
   // Only re-sort when there are movies, so messages and skeletons stay put
   if (currentMovies.length > 0) renderMovies();
 });
-
-// ---------- Start ----------
-searchMovies(DEFAULT_SEARCH);
