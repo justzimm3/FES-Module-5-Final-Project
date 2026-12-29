@@ -8,24 +8,34 @@ const searchInput = document.getElementById("searchInput");
 const resultsInfo = document.getElementById("resultsInfo");
 const sortSelect = document.getElementById("sortSelect");
 const moviesGrid = document.getElementById("moviesGrid");
+const pagination = document.getElementById("pagination");
+const prevButton = document.getElementById("prevButton");
+const nextButton = document.getElementById("nextButton");
+const pageInfo = document.getElementById("pageInfo");
 
 // ---------- State ----------
 let currentMovies = []; // the latest results, in the order OMDb returned them
 let latestSearchId = 0; // lets us ignore a slow, older search that finishes late
+let currentSearch = ""; // what the user searched for
+let currentPage = 1;
+let totalPages = 0;
 
 // ---------- Fetching ----------
-async function searchMovies(searchTerm) {
+async function searchMovies(searchTerm, page = 1) {
   latestSearchId++;
   const searchId = latestSearchId;
 
   currentMovies = [];
+  currentSearch = searchTerm;
+  currentPage = page;
+  pagination.hidden = true;
   showSearchTerm(searchTerm);
   showSkeletons();
 
   try {
     // encodeURIComponent makes spaces and symbols safe to put in a URL
     const response = await fetch(
-      `${API_URL}?apikey=${API_KEY}&type=movie&s=${encodeURIComponent(searchTerm)}`,
+      `${API_URL}?apikey=${API_KEY}&type=movie&page=${page}&s=${encodeURIComponent(searchTerm)}`,
     );
     const data = await response.json();
 
@@ -39,7 +49,11 @@ async function searchMovies(searchTerm) {
     }
 
     currentMovies = data.Search;
+    // 10 movies per page, and OMDb only allows up to page 100
+    totalPages = Math.min(Math.ceil(data.totalResults / 10), 100);
     renderMovies();
+    renderPagination();
+    showResultCount(data.totalResults);
   } catch (error) {
     if (searchId !== latestSearchId) return;
     console.error(error);
@@ -151,3 +165,25 @@ sortSelect.addEventListener("change", () => {
 document.getElementById("themeToggle").addEventListener("click", () => {
   document.body.classList.toggle("dark-theme");
 });
+
+// ---------- Pagination ----------
+function renderPagination() {
+  pagination.hidden = totalPages <= 1;
+  pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+  prevButton.disabled = currentPage === 1;
+  nextButton.disabled = currentPage === totalPages;
+}
+
+function changePage(page) {
+  searchMovies(currentSearch, page);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+prevButton.addEventListener("click", () => changePage(currentPage - 1));
+nextButton.addEventListener("click", () => changePage(currentPage + 1));
+
+function showResultCount(totalResults) {
+  const firstResult = (currentPage - 1) * 10 + 1;
+  const lastResult = firstResult + currentMovies.length - 1;
+  resultsInfo.innerHTML += `<br />Displaying results ${firstResult}-${lastResult} of ${totalResults}`;
+}
