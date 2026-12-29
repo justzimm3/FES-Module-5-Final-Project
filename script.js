@@ -146,3 +146,8 @@ sortSelect.addEventListener("change", () => {
   // Only re-sort when there are movies, so messages and skeletons stay put
   if (currentMovies.length > 0) renderMovies();
 });
+
+// ---------- Dark mode ----------
+document.getElementById("themeToggle").addEventListener("click", () => {
+  document.body.classList.toggle("dark-theme");
+});
